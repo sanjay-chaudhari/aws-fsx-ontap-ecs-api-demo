@@ -1,0 +1,143 @@
+<mxfile>
+  <diagram name="FSx ONTAP Architecture">
+    <mxGraphModel adaptiveColors="auto">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="title" value="Amazon FSx for NetApp ONTAP — Architecture" style="text;html=1;fontStyle=1;fontSize=18;fontColor=#232F3E;align=center;" vertex="1" parent="1">
+          <mxGeometry x="120" y="20" width="760" height="36" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="client" value="&lt;b&gt;Developer / Client&lt;/b&gt;&lt;br&gt;Local Machine" style="shape=mxgraph.cisco.computers_and_peripherals.pc;html=1;fillColor=#232F3E;strokeColor=#ffffff;fontColor=#232F3E;fontSize=11;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;" vertex="1" parent="1">
+          <mxGeometry x="60" y="120" width="60" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_client_alb" value="HTTP :80" style="edgeStyle=elbowEdgeStyle;elbow=vertical;html=1;strokeColor=#232F3E;strokeWidth=2;fontStyle=1;fontSize=10;" edge="1" source="client" target="alb" parent="1">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="aws_cloud" value="&lt;b&gt;AWS Cloud  |  us-east-1&lt;/b&gt;" style="swimlane;startSize=30;fillColor=#FAFAFA;strokeColor=#232F3E;strokeWidth=2;fontColor=#232F3E;fontStyle=1;fontSize=13;rounded=1;arcSize=3;" vertex="1" parent="1">
+          <mxGeometry x="200" y="60" width="740" height="680" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="vpc" value="&lt;b&gt;VPC&lt;/b&gt;  10.0.0.0/16" style="swimlane;startSize=26;fillColor=#FFF9C4;strokeColor=#D6B656;strokeWidth=2;fontStyle=1;fontSize=12;rounded=1;arcSize=3;" vertex="1" parent="aws_cloud">
+          <mxGeometry x="20" y="50" width="700" height="610" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="pub_label" value="&lt;b&gt;Public Subnets&lt;/b&gt;  (AZ-1 &amp; AZ-2)" style="text;html=1;fontStyle=1;fontSize=11;fontColor=#1A7A1A;align=left;" vertex="1" parent="vpc">
+          <mxGeometry x="20" y="36" width="280" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="pub_bg" value="" style="rounded=1;fillColor=#D5E8D4;strokeColor=#82B366;strokeWidth=1.5;opacity=40;" vertex="1" parent="vpc">
+          <mxGeometry x="20" y="56" width="660" height="130" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="alb" value="&lt;b&gt;Application Load Balancer&lt;/b&gt;&lt;br&gt;Internet-facing | Port 80&lt;br&gt;Health check: GET /health" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.application_load_balancer;html=1;fillColor=#E7157B;strokeColor=#ffffff;fontColor=#232F3E;fontSize=10;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;" vertex="1" parent="vpc">
+          <mxGeometry x="130" y="76" width="60" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="igw" value="&lt;b&gt;Internet Gateway&lt;/b&gt;" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.internet_gateway;html=1;fillColor=#8C4FFF;strokeColor=#ffffff;fontColor=#232F3E;fontSize=10;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;" vertex="1" parent="vpc">
+          <mxGeometry x="310" y="76" width="60" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="natgw" value="&lt;b&gt;NAT Gateway&lt;/b&gt;&lt;br&gt;AZ-1 &amp; AZ-2&lt;br&gt;Outbound internet" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.nat_gateway;html=1;fillColor=#8C4FFF;strokeColor=#ffffff;fontColor=#232F3E;fontSize=10;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;" vertex="1" parent="vpc">
+          <mxGeometry x="490" y="76" width="60" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_natgw_igw" value="Outbound" style="edgeStyle=elbowEdgeStyle;html=1;dashed=1;strokeColor=#8C4FFF;strokeWidth=1.5;fontStyle=3;fontSize=10;" edge="1" source="natgw" target="igw" parent="vpc">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="priv_label" value="&lt;b&gt;Private Subnets&lt;/b&gt;  (AZ-1 &amp; AZ-2)" style="text;html=1;fontStyle=1;fontSize=11;fontColor=#1A4FA0;align=left;" vertex="1" parent="vpc">
+          <mxGeometry x="20" y="206" width="280" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="priv_bg" value="" style="rounded=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;strokeWidth=1.5;opacity=40;" vertex="1" parent="vpc">
+          <mxGeometry x="20" y="226" width="660" height="360" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="ecs_cluster" value="&lt;b&gt;ECS Cluster&lt;/b&gt;  (EC2 Launch Type)" style="swimlane;startSize=26;fillColor=#F8CECC;strokeColor=#B85450;strokeWidth=1.5;fontStyle=1;fontSize=11;rounded=1;arcSize=4;" vertex="1" parent="vpc">
+          <mxGeometry x="40" y="246" width="360" height="200" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="ec2" value="&lt;b&gt;EC2 Instance&lt;/b&gt;&lt;br&gt;t3.small&lt;br&gt;Amazon Linux 2023&lt;br&gt;Mounts /mnt/fsx via NFS&lt;br&gt;on startup (user data)" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ec2;html=1;fillColor=#ED7100;strokeColor=#ffffff;fontColor=#232F3E;fontSize=10;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;" vertex="1" parent="ecs_cluster">
+          <mxGeometry x="40" y="40" width="60" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="container" value="&lt;b&gt;ECS Task / Container&lt;/b&gt;&lt;br&gt;FsxOntapApi (.NET 10)&lt;br&gt;Port 8080&lt;br&gt;Reads/writes /mnt/fsx" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ecs;html=1;fillColor=#ED7100;strokeColor=#ffffff;fontColor=#232F3E;fontSize=10;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;" vertex="1" parent="ecs_cluster">
+          <mxGeometry x="230" y="40" width="60" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_bind" value="bind mount /mnt/fsx" style="edgeStyle=elbowEdgeStyle;elbow=vertical;html=1;dashed=1;strokeColor=#B85450;strokeWidth=1.5;fontStyle=3;fontSize=10;" edge="1" source="ec2" target="container" parent="ecs_cluster">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="ecr" value="&lt;b&gt;Amazon ECR&lt;/b&gt;&lt;br&gt;Repository: fsx-ontap-api&lt;br&gt;Image: linux/amd64" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.ecr;html=1;fillColor=#ED7100;strokeColor=#ffffff;fontColor=#232F3E;fontSize=10;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;" vertex="1" parent="vpc">
+          <mxGeometry x="530" y="266" width="60" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="fsx_box" value="&lt;b&gt;Amazon FSx for NetApp ONTAP&lt;/b&gt;" style="swimlane;startSize=26;fillColor=#E6F4EA;strokeColor=#3F8624;strokeWidth=1.5;fontStyle=1;fontSize=11;rounded=1;arcSize=4;" vertex="1" parent="vpc">
+          <mxGeometry x="40" y="476" width="620" height="90" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="fsx" value="&lt;b&gt;File System&lt;/b&gt;&lt;br&gt;Single-AZ | 1 TiB SSD&lt;br&gt;128 MB/s throughput" style="shape=mxgraph.aws4.resourceIcon;resIcon=mxgraph.aws4.fsx;html=1;fillColor=#3F8624;strokeColor=#ffffff;fontColor=#232F3E;fontSize=10;labelPosition=center;verticalLabelPosition=bottom;verticalAlign=top;" vertex="1" parent="fsx_box">
+          <mxGeometry x="30" y="20" width="60" height="60" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="svm" value="&lt;b&gt;Storage Virtual Machine&lt;/b&gt;&lt;br&gt;Name: demo-svm&lt;br&gt;Security style: UNIX" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;strokeWidth=1.5;fontSize=10;" vertex="1" parent="fsx_box">
+          <mxGeometry x="180" y="22" width="170" height="56" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="vol" value="&lt;b&gt;Volume&lt;/b&gt;&lt;br&gt;Name: demo_vol&lt;br&gt;Size: 10 GiB | Junction: /demo_vol" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366;strokeWidth=1.5;fontSize=10;" vertex="1" parent="fsx_box">
+          <mxGeometry x="400" y="22" width="190" height="56" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_fsx_svm" value="" style="edgeStyle=elbowEdgeStyle;html=1;strokeColor=#3F8624;strokeWidth=1.5;" edge="1" source="fsx" target="svm" parent="fsx_box">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_svm_vol" value="" style="edgeStyle=elbowEdgeStyle;html=1;strokeColor=#3F8624;strokeWidth=1.5;" edge="1" source="svm" target="vol" parent="fsx_box">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_alb_container" value="Routes to port 8080" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#E7157B;strokeWidth=2;fontStyle=1;fontSize=10;" edge="1" source="alb" target="container" parent="vpc">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_ecr_container" value="Pull image on deploy" style="edgeStyle=elbowEdgeStyle;html=1;dashed=1;strokeColor=#6C8EBF;strokeWidth=1.5;fontStyle=3;fontSize=10;" edge="1" source="ecr" target="container" parent="vpc">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e_ec2_fsx" value="NFS mount at startup" style="edgeStyle=orthogonalEdgeStyle;html=1;strokeColor=#3F8624;strokeWidth=2;fontStyle=1;fontSize=10;" edge="1" source="ec2" target="fsx" parent="vpc">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="70" y="460"/>
+              <mxPoint x="70" y="510"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="legend" value="&lt;b&gt;Legend&lt;/b&gt;" style="swimlane;startSize=24;fillColor=#FAFAFA;strokeColor=#232F3E;strokeWidth=1.5;fontStyle=1;fontSize=11;rounded=1;" vertex="1" parent="1">
+          <mxGeometry x="200" y="770" width="740" height="56" as="geometry"/>
+        </mxCell>
+        <mxCell id="l1" value="HTTP Traffic" style="rounded=1;fillColor=#F8CECC;strokeColor=#B85450;fontSize=10;html=1;" vertex="1" parent="legend">
+          <mxGeometry x="16" y="16" width="110" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="l2" value="NFS / File I/O" style="rounded=1;fillColor=#D5E8D4;strokeColor=#82B366;fontSize=10;html=1;" vertex="1" parent="legend">
+          <mxGeometry x="142" y="16" width="110" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="l3" value="Bind Mount (host→container)" style="rounded=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;fontSize=10;html=1;" vertex="1" parent="legend">
+          <mxGeometry x="268" y="16" width="180" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="l4" value="Image Pull (ECR)" style="rounded=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=10;html=1;" vertex="1" parent="legend">
+          <mxGeometry x="464" y="16" width="130" height="24" as="geometry"/>
+        </mxCell>
+        <mxCell id="l5" value="Outbound / NAT" style="rounded=1;fillColor=#E1D5E7;strokeColor=#9673A6;fontSize=10;html=1;" vertex="1" parent="legend">
+          <mxGeometry x="610" y="16" width="110" height="24" as="geometry"/>
+        </mxCell>
+
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
